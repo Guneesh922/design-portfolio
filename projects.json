@@ -25,6 +25,7 @@
       "title": "Lead Web Designer",
       "label": "",
       "scene": "scenes/scene-01.html",
+      "clip": { "video": "clips/echelle.mp4", "poster": "clips/echelle.jpg", "width": 390, "height": 720 },
       "link": "https://echelleventures.com",
       "colours": {
         "bg": "#e8e2d2",
@@ -45,6 +46,7 @@
       "title": "Founder & Design Director",
       "label": "",
       "scene": "scenes/scene-02.html",
+      "clip": { "video": "clips/sublevo.mp4", "poster": "clips/sublevo.jpg", "width": 390, "height": 720 },
       "link": "https://www.sublevo.app/about",
       "colours": {
         "bg": "#F3F3F3",
@@ -65,6 +67,7 @@
       "title": "Lead UX & Visual Designer",
       "label": "Unofficial concept",
       "scene": "scenes/scene-03.html",
+      "clip": { "video": "clips/snitch.mp4", "poster": "clips/snitch.jpg", "width": 390, "height": 720 },
       "link": "https://papaya-hummingbird-6b9288.netlify.app",
       "colours": {
         "bg": "#F3F3F3",
@@ -85,6 +88,7 @@
       "title": "Lead UX & Visual Designer",
       "label": "Unofficial concept",
       "scene": "scenes/scene-04.html",
+      "clip": { "video": "clips/porter.mp4", "poster": "clips/porter.jpg", "width": 390, "height": 780 },
       "link": "https://fastidious-taiyaki-97cbf1.netlify.app",
       "colours": {
         "bg": "#EFEAE1",
@@ -105,6 +109,7 @@
       "title": "Lead Web Experience Designer",
       "label": "Concept",
       "scene": "scenes/scene-05.html",
+      "clip": { "video": "clips/coquest.mp4", "poster": "clips/coquest.jpg", "width": 390, "height": 720 },
       "link": "https://charming-cocada-6ac388.netlify.app",
       "colours": {
         "bg": "#090909",
@@ -125,6 +130,7 @@
       "title": "Lead Motion Designer",
       "label": "Animation only",
       "scene": "scenes/scene-06.html",
+      "clip": { "video": "clips/bluepatch.mp4", "poster": "clips/bluepatch.jpg", "width": 390, "height": 720 },
       "link": "",
       "colours": {
         "bg": "#E0E1DD",
@@ -145,6 +151,7 @@
       "title": "Founder & Creative Director, SMT",
       "label": "Unofficial",
       "scene": "scenes/scene-07.html",
+      "clip": { "video": "clips/coke.mp4", "poster": "clips/coke.jpg", "width": 390, "height": 720 },
       "link": "https://elegant-kleicha-b80367.netlify.app",
       "colours": {
         "bg": "#1A0507",
@@ -165,6 +172,7 @@
       "title": "Founder & Design Director",
       "label": "",
       "scene": "scenes/scene-08.html",
+      "clip": { "video": "clips/fyndr.mp4", "poster": "clips/fyndr.jpg", "width": 390, "height": 720 },
       "link": "https://fyndr.guneesh922.workers.dev",
       "colours": {
         "bg": "#FFF7E6",
@@ -185,6 +193,7 @@
       "title": "Founder & Design Director",
       "label": "Early access",
       "scene": "scenes/scene-09.html",
+      "clip": { "video": "clips/loom.mp4", "poster": "clips/loom.jpg", "width": 390, "height": 720 },
       "link": "https://loom-cad.vercel.app",
       "colours": {
         "bg": "#0a0a0b",
@@ -205,6 +214,7 @@
       "title": "Lead UI/UX Designer",
       "label": "Concept, sample profiles",
       "scene": "scenes/scene-10.html",
+      "clip": { "video": "clips/alumni.mp4", "poster": "clips/alumni.jpg", "width": 390, "height": 780 },
       "link": "https://alumni-connect-gray-psi.vercel.app",
       "colours": {
         "bg": "#FFFCEF",

@@ -1,6 +1,8 @@
 # Guneesh: design portfolio
 
-Ten design projects on one ladder: an opening drawing, a continuous film through the work, and a list with a link for each project.
+Ten design projects on one ladder: an opening drawing, an animation of the work, and a list with a link for each project.
+
+On a laptop or tablet the work plays as one continuous film. On a phone each project is a separate short clip, and only the one on screen plays.
 
 ## Run it locally
 
@@ -19,5 +21,15 @@ Then open <http://localhost:8000>.
 | `index.html` | The page: opening, work list, contact |
 | `doodle.js` | The drawing on the opening screen |
 | `projects.json` | Names, roles, descriptions and links |
-| `film.html`, `scenes/` | The animation |
+| `film.html`, `scenes/` | The continuous film (laptops and tablets) |
+| `clips/` | One recorded clip and its first picture per project (phones) |
+| `tools/render_clips.py` | Records `clips/` from `scenes/` |
 | `panels/` | The small interactive piece in each project row |
+
+## After changing a scene
+
+Phones play recordings, so record the changed project again (needs Playwright, Pillow, Google Chrome and ffmpeg):
+
+```
+python3 tools/render_clips.py coke
+```

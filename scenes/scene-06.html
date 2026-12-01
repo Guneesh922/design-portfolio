@@ -22,7 +22,9 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#E0E1DD;color:#0D1B2A;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 #stage{position:fixed;inset:0;overflow:hidden;background:#E0E1DD}
-#sec{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sec,#art{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* #sec holds the drawing and its geometry; #art is what is shown */
+#sec{visibility:hidden}
 
 /* section art classes (source lines 287-305, light values) */
 .s-bank{fill:#ded3b9}
@@ -104,6 +106,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#E0E1DD;color:#0D1B2A;
 </head>
 <body>
 <div id="stage" aria-label="Animation: Section A-A of Badshahpur Pond, filled, surveyed, dug out, then the planned planting and first monsoon">
+  <canvas id="art" aria-hidden="true"></canvas>
   <svg id="sec" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
       <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="390"><stop offset="0" stop-color="#c0c8cd"/><stop offset="1" stop-color="#E0E1DD"/></linearGradient>
@@ -402,6 +405,131 @@ function layout(){
   LBL.forEach(l=>{l.d.style.opacity='1';const r=l.d.getBoundingClientRect();l.w=r.width;l.h=r.height;l.d.style.opacity='0';l.on=false});
 }
 
+/* ---- painter: draws the section onto one canvas. Repainting the live SVG, with its tiled textures
+   and clips, cost several times more per frame than every other scene in the film. ---- */
+const paint=(()=>{
+  const cv=$('art'),g=cv.getContext('2d',{alpha:false}),root=$('cam'),info=new Map();
+  const url=v=>{const m=/url\(["']?#([^"')]+)/.exec(v||'');return m?m[1]:null};
+  const num=(e,k)=>+e.getAttribute(k)||0;
+  const mat=list=>{let m=new DOMMatrix();for(let i=0;i<list.numberOfItems;i++){const t=list.getItem(i).matrix;m=m.multiply(new DOMMatrix([t.a,t.b,t.c,t.d,t.e,t.f]))}return m};
+  /* fixed styling is read once; whatever the timeline changes is read from attributes each frame */
+  function look(e){
+    let i=info.get(e);if(i)return i;
+    const c=getComputedStyle(e),clip=e.getAttribute('clip-path')?url(e.getAttribute('clip-path')):null;
+    i={tex:(url(e.getAttribute('fill'))||'').startsWith('p')?url(e.getAttribute('fill')):null,fill:c.fill,stroke:c.stroke,sw:parseFloat(c.strokeWidth)||0,op:e.hasAttribute('opacity')?null:+c.opacity,fo:+c.fillOpacity,
+       dash:c.strokeDasharray==='none'?[]:c.strokeDasharray.split(/[ ,]+/).map(parseFloat),cap:c.strokeLinecap,join:c.strokeLinejoin,
+       arrow:url(c.markerEnd)||url(e.getAttribute('marker-end')),shadow:(e.getAttribute('class')||'').includes('s-arm'),
+       /* the ground clip is not needed here: whatever it would hide is painted over by the basin */
+       clip:clip&&clip!=='cGround'?new Path2D($(clip).querySelector('path').getAttribute('d')):null,d:null,path:null};
+    info.set(e,i);return i;
+  }
+  function shape(e,i){
+    const tag=e.tagName;
+    if(tag==='path'){const d=e.getAttribute('d');if(d!==i.d){i.d=d;i.path=new Path2D(d)}return i.path}
+    if(tag==='polygon'){if(!i.path)i.path=new Path2D('M'+e.getAttribute('points')+'Z');return i.path}
+    const p=new Path2D();
+    if(tag==='rect'){const w=num(e,'width'),h=num(e,'height'),rx=num(e,'rx');if(w<=0||h<=0)return null;
+      if(rx&&p.roundRect)p.roundRect(num(e,'x'),num(e,'y'),w,h,rx);else p.rect(num(e,'x'),num(e,'y'),w,h)}
+    else if(tag==='circle')p.arc(num(e,'cx'),num(e,'cy'),num(e,'r'),0,6.2832);
+    else if(tag==='ellipse')p.ellipse(num(e,'cx'),num(e,'cy'),num(e,'rx'),num(e,'ry'),0,0,6.2832);
+    else if(tag==='line'){p.moveTo(num(e,'x1'),num(e,'y1'));p.lineTo(num(e,'x2'),num(e,'y2'))}
+    else return null;
+    return p;
+  }
+  function paintFor(value,e){
+    const id=url(value);if(!id)return value;
+    const def=$(id);
+    let x1=+def.getAttribute('x1'),y1=+def.getAttribute('y1'),x2=+def.getAttribute('x2'),y2=+def.getAttribute('y2');
+    if(def.getAttribute('gradientUnits')!=='userSpaceOnUse'){const b={x:num(e,'x'),y:num(e,'y'),w:num(e,'width'),h:num(e,'height')};
+      x1=b.x+x1*b.w;x2=b.x+x2*b.w;y1=b.y+y1*b.h;y2=b.y+y2*b.h}
+    const gr=g.createLinearGradient(x1,y1,x2,y2);
+    for(const st of def.children)gr.addColorStop(+st.getAttribute('offset'),st.getAttribute('stop-color'));
+    return gr;
+  }
+  /* the five repeating textures (grid, strata, groundwater dots, windows, rain) */
+  function texture(e,id,a){
+    const inv=g.getTransform().inverse(),xs=[],ys=[];
+    for(const [x,y] of [[0,0],[cv.width,0],[0,cv.height],[cv.width,cv.height]]){const q=inv.transformPoint(new DOMPoint(x,y));xs.push(q.x);ys.push(q.y)}
+    const ex=num(e,'x'),ey=num(e,'y');
+    const x0=Math.max(ex,Math.min(...xs)),x1=Math.min(ex+num(e,'width'),Math.max(...xs)),y0=Math.max(ey,Math.min(...ys)),y1=Math.min(ey+num(e,'height'),Math.max(...ys));
+    if(x1<=x0||y1<=y0)return;
+    const from=(v,step,off)=>Math.floor((v-off)/step)*step+off,p=new Path2D();
+    g.globalAlpha=a;g.setLineDash([]);g.lineCap='butt';
+    g.beginPath();g.rect(ex,ey,num(e,'width'),num(e,'height'));g.clip();
+    if(id==='pWin'){
+      for(let x=from(x0,10,0);x<=x1;x+=10)for(let y=from(y0,14,0);y<=y1;y+=14)p.rect(x+2,y+3,5,7);
+      g.fillStyle=look($(id).firstElementChild).fill;g.fill(p);
+    }else if(id==='pGrid'){
+      /* a tile only keeps the inner half of its edge line */
+      for(let x=from(x0,32,0);x<=x1;x+=32){p.moveTo(x+.25,y0);p.lineTo(x+.25,y1)}
+      for(let y=from(y0,32,0);y<=y1;y+=32){p.moveTo(x0,y+.25);p.lineTo(x1,y+.25)}
+      g.strokeStyle=look($(id).firstElementChild).stroke;g.lineWidth=.5;g.stroke(p);
+    }else if(id==='pStrata'){
+      for(let y=from(y0,20,10);y<=y1+5;y+=20){if(y<y0)continue;let x=from(x0,500,0);p.moveTo(x,y);
+        for(;x<x1;x+=500){p.quadraticCurveTo(x+125,y-5,x+250,y);p.quadraticCurveTo(x+375,y+5,x+500,y)}}
+      g.globalAlpha=a*.28;g.strokeStyle='#82735f';g.lineWidth=1;g.stroke(p);
+    }else if(id==='pGw'){
+      for(const [dx,dy] of [[4,4],[12,10]])for(let y=from(y0,12,dy);y<=y1;y+=12){if(y<y0)continue;p.moveTo(from(x0,16,dx),y);p.lineTo(x1,y)}
+      g.strokeStyle='#415A77';g.lineWidth=3.2;g.lineCap='round';g.setLineDash([.01,15.99]);g.stroke(p);
+    }else if(id==='pRain'){
+      const m=$('pRain').patternTransform.baseVal,t=m.numberOfItems?m.getItem(0).matrix:{e:0,f:0};
+      for(let x=from(x0,36,t.e)-36;x<=x1;x+=36)for(let y=from(y0,64,t.f)-64;y<=y1;y+=64){p.moveTo(x+8,y);p.lineTo(x+4,y+16);p.moveTo(x+26,y+32);p.lineTo(x+22,y+48)}
+      g.globalAlpha=a*.65;g.strokeStyle='#415A77';g.lineWidth=1.4;g.stroke(p);
+    }
+  }
+  /* settled rubble does not move, so its 200-odd pieces are drawn once and reused */
+  let heap=null;
+  function settledHeap(){
+    if(!heap){heap=document.createElement('canvas');const q=3.5,x0=330,y0=360;heap.width=560*q;heap.height=210*q;
+      const c=heap.getContext('2d');c.setTransform(q,0,0,q,-x0*q,-y0*q);
+      for(const e of $('chunks').children){const i=look(e),sh=shape(e,i),m=mat(e.transform.baseVal);c.save();c.transform(m.a,m.b,m.c,m.d,m.e,m.f);c.fillStyle=i.fill;c.fill(sh);c.restore()}}
+    g.drawImage(heap,330,360,560,210);
+  }
+  function draw(e,alpha){
+    if(e.tagName==='defs')return;
+    const i=look(e),a=alpha*(i.op===null?+e.getAttribute('opacity'):i.op);
+    if(!(a>.004))return;
+    g.save();
+    const tl=e.transform&&e.transform.baseVal;
+    if(tl&&tl.numberOfItems){const m=mat(tl);g.transform(m.a,m.b,m.c,m.d,m.e,m.f)}
+    if(i.clip)g.clip(i.clip);
+    if(e.id==='chunks'&&chunks.every(c=>c.a===1)){g.globalAlpha=a;settledHeap()}
+    else if(e.tagName==='g'){for(const c of e.children)draw(c,a)}
+    else if(i.tex)texture(e,i.tex,a);
+    else{
+      const p=shape(e,i);
+      if(p){
+        g.globalAlpha=a;
+        if(i.fill!=='none'&&e.tagName!=='line'){g.globalAlpha=a*i.fo;g.fillStyle=paintFor(i.fill,e);g.fill(p);g.globalAlpha=a}
+        if(i.stroke!=='none'){
+          const sw=e.hasAttribute('stroke-width')&&!e.getAttribute('class')?num(e,'stroke-width'):e.id==='waterTop'?num(e,'stroke-width')||i.sw:i.sw;
+          g.strokeStyle=paintFor(i.stroke,e);g.lineWidth=sw;g.lineCap=i.cap;g.lineJoin=i.join;g.setLineDash(i.dash);g.lineDashOffset=num(e,'stroke-dashoffset');
+          if(i.shadow){g.save();g.translate(1,2);g.strokeStyle='rgba(13,27,42,.13)';g.stroke(p);g.restore()}
+          g.stroke(p);
+          if(i.arrow){const n=e.tagName==='line'?['x1','y1','x2','y2'].map(k=>num(e,k)):e.getAttribute('d').match(/-?[\d.]+/g).map(Number).slice(-4);
+            g.translate(n[2],n[3]);g.rotate(Math.atan2(n[3]-n[1],n[2]-n[0]));g.scale(sw/2,sw/2);
+            g.fillStyle=i.arrow==='mA'?'#a17a59':'#415A77';g.beginPath();g.moveTo(-7,-5);g.lineTo(3,0);g.lineTo(-7,5);g.closePath();g.fill()}
+        }
+      }
+    }
+    g.restore();
+  }
+  let last=-1e9,idle=0;
+  function render(res){
+    const k=Math.min(devicePixelRatio||1,res),w=Math.round(VW*k),h=Math.round(VH*k);
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+    g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='#E0E1DD';g.fillRect(0,0,w,h);
+    g.setTransform(k,0,0,k,0,0);draw(root,1);
+  }
+  /* soft shapes in motion do not need full resolution; the picture sharpens as soon as it rests */
+  return ()=>{
+    const now=performance.now(),moving=now-last<140;last=now;
+    if(window.CLIP){render(2);return}   /* recording a clip: every frame at full sharpness */
+    render(moving?1:1.5);
+    clearTimeout(idle);if(moving)idle=setTimeout(()=>render(1.5),180);
+  };
+})();
+
 /* ---- state ---- */
 const S={};
 let lastP=0;
@@ -409,6 +537,7 @@ const set=(e,k,v)=>e.setAttribute(k,v);
 
 function seek(p){
   p=clamp(+p||0);lastP=p;
+  if(!innerWidth||!innerHeight)return;   /* nothing to draw until the frame has a size; resize draws it then */
   const t=tOf(p);S.t=t;
   const ms=p*SEC*1000;  /* ambient phase, derived from p only */
 
@@ -572,6 +701,7 @@ function seek(p){
     set(tl,'stroke-dashoffset',(-600-p*2400).toFixed(1));
     set(tl,'opacity',(.85*trO).toFixed(3));
   }else set(tl,'opacity',0);
+  paint();
 }
 
 const ready=(async()=>{
@@ -583,7 +713,7 @@ const ready=(async()=>{
   layout();seek(lastP);
 })();
 layout();seek(0);
-addEventListener('resize',()=>{layout();seek(lastP)});
+addEventListener('resize',()=>{if(!innerWidth||!innerHeight)return;layout();seek(lastP)});
 window.scene={seek,ready,chapters:CH_P.map((s,i)=>({name:['Natural basin','Filled in','Runoff','Survey','Excavation','Planting','First monsoon'][i],start:s,end:i<6?CH_P[i+1]:1}))};
 })();
 </script>

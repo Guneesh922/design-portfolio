@@ -77,6 +77,21 @@ a{color:inherit}
 #stills h3{font:400 28px/1.15 var(--display);margin:0 0 8px}
 #stills p{margin:0;color:var(--ink-2)}
 
+/* Phones: no scroll film. Each project is its own recorded clip, and only the one on screen plays. */
+html.phone{--bar:0px}
+#clips{display:none}
+.phone #track,.phone #stills,.phone #bar{display:none}
+.phone #clips{display:grid;gap:20px;padding:20px 8px}
+.screen{position:relative;margin:0 auto;width:min(100%,calc((100svh - 16px) * var(--w) / var(--h)));aspect-ratio:var(--w)/var(--h);border-radius:14px;overflow:hidden;background:var(--paper-2);box-shadow:0 0 0 1px rgba(23,20,13,.18);scroll-margin:8px 0}
+.screen video{display:block;width:100%;height:100%;object-fit:cover}
+.screen .tap{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;display:flex;align-items:flex-start;justify-content:flex-end}
+.screen .tap::after{content:"";display:none;margin:12px;width:48px;height:48px;border-radius:50%;background:rgba(23,20,13,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M19 15l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}
+.screen.stopped .tap::after{display:block}
+@media (orientation:landscape){.phone #clips .screen{width:min(100%,380px)}}
+.phone .panel .vis{aspect-ratio:auto;overflow:visible;border:0;background:none}
+.phone .panel .vis .screen{width:min(100%,calc(72svh * var(--w) / var(--h)))}
+.panel .vis.player{aspect-ratio:auto;border:0}
+
 /* Controls bar */
 #bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);padding:0 var(--pad) env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:16px;background:var(--ink);color:var(--paper);z-index:20}
 #bar button{background:transparent;border:1.5px solid color-mix(in srgb,var(--paper) 55%,transparent);color:var(--paper);border-radius:999px;padding:8px 16px;min-height:40px;font-size:15px;font-weight:500}
@@ -172,6 +187,7 @@ a{color:inherit}
     </div>
   </div>
   <div id="stills" aria-label="The journey as still pictures"></div>
+  <div id="clips" aria-label="The projects, one animation each"></div>
 </section>
 
 <section id="index" aria-labelledby="ih">
@@ -214,6 +230,9 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var DATA=null, byId={}, film=null, chapters=[], dur=200, PX_PER_SEC=110;
 var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced)document.documentElement.classList.add('reduced');
+/* decided by the device, not the window: a laptop always gets the film, even in a narrow window */
+var phone=Math.min(screen.width,screen.height)<=500&&(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0);
+if(phone)document.documentElement.classList.add('phone');
 
 /* ---------- data ---------- */
 fetch('projects.json').then(function(r){return r.json()}).then(function(d){DATA=d;d.projects.forEach(function(p){byId[p.id]=p});boot()}).catch(function(e){document.body.insertAdjacentHTML('afterbegin','<p style="padding:24px">projects.json could not be loaded. Serve this folder over http.</p>')});
@@ -227,7 +246,7 @@ function boot(){
   buildContact(); buildIndex();
   if(window.DOODLE)DOODLE.mount($('#doodle'),$('#dcap'),DATA.projects);
   buildAlso();
-  $('#dive').onclick=function(){goFilm(true)};
+  $('#dive').onclick=function(){if(phone)$('#clips').scrollIntoView({behavior:reduced?'auto':'smooth'});else goFilm(true)};
   $('#skipWork').onclick=goIndex;
   $('#bSkip').onclick=goIndex; $('#bIndex').onclick=goIndex;
   $('#bPlay').onclick=togglePlay;
@@ -241,13 +260,14 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 var frame=$('#filmFrame'), track=$('#track'), ph=$('#ph');
 var p=0, playing=false, programmatic=false, lastT=0, wantP=0, raf=0;
 function setupFilm(){
+  if(phone){buildClips();return}
   if(reduced){buildStills();$('#bPlay').disabled=true;$('#bPlay').title='Motion is off (reduced motion)';return}
   ph.style.display='flex';
   frame.addEventListener('load',function(){
     var t0=Date.now();
     (function wait(){
       var f=frame.contentWindow&&frame.contentWindow.film;
-      if(f){Promise.resolve(f.ready).then(function(){film=f;chapters=f.chapters;dur=f.durationSeconds||dur;ph.style.display='none';layout();buildTicks();onScroll();})}
+      if(f){Promise.resolve(f.ready).then(function(){film=f;chapters=f.chapters;dur=f.durationSeconds||dur;ph.style.display='none';layout();buildTicks();onScroll();if(openId)$('#row-'+openId).scrollIntoView({block:'start'})})}
       else if(Date.now()-t0<8000){setTimeout(wait,150)}
       else{$('#phMsg').textContent='The approved film is not available yet. Controls below still work on the placeholder.';buildTicks(true);layout()}
     })();
@@ -256,6 +276,7 @@ function setupFilm(){
   layout();
 }
 function layout(){
+  if(phone)return;
   var h=innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar'))||64);
   track.style.height=Math.round(dur*PX_PER_SEC+h)+'px';
 }
@@ -273,6 +294,7 @@ function draw(v){
   document.querySelectorAll('.tick').forEach(function(t,i){t.classList.toggle('on',i===idx)});
 }
 function onScroll(){
+  if(phone)return;
   if(playing&&!programmatic){stopPlay()}
   var r=trackRange();
   var inFilm=scrollY>=r.top-innerHeight&&scrollY<=r.top+r.len+innerHeight;
@@ -287,11 +309,11 @@ function buildTicks(noFilm){
   list.forEach(function(c,i){
     var b=document.createElement('button');b.className='tick';b.style.left=(c.start*100)+'%';
     var nm=c.projectId==='opening'?'Welcome':(byId[c.projectId]?byId[c.projectId].name:c.projectId);
-    b.setAttribute('aria-label','Go to '+nm);b.onclick=function(e){e.stopPropagation();goFilm(false);var end=i+1<list.length?list[i+1].start:1;var tgt=Math.min(0.999,c.start+(end-c.start)*0.12);scrollToP(tgt);draw(tgt)};
+    b.setAttribute('aria-label','Go to '+nm);b.onclick=function(e){e.stopPropagation();stopPlay();goFilm(false);var end=i+1<list.length?list[i+1].start:1;var tgt=Math.min(0.999,c.start+(end-c.start)*0.12);scrollToP(tgt);draw(tgt)};
     host.appendChild(b);
   });
 }
-$('#prog').addEventListener('click',function(e){var r=this.getBoundingClientRect();var v=Math.min(0.999,Math.max(0,(e.clientX-r.left)/r.width));goFilm(false);scrollToP(v);draw(v)});
+$('#prog').addEventListener('click',function(e){var r=this.getBoundingClientRect();var v=Math.min(0.999,Math.max(0,(e.clientX-r.left)/r.width));stopPlay();goFilm(false);scrollToP(v);draw(v)});
 $('#prog').addEventListener('keydown',function(e){
   var step=e.key==='ArrowRight'?0.02:e.key==='ArrowLeft'?-0.02:0;if(!step)return;e.preventDefault();var v=Math.min(0.999,Math.max(0,p+step));scrollToP(v);draw(v)});
 function goFilm(start){
@@ -314,7 +336,7 @@ function startPlay(){
 function stopPlay(){playing=false;$('#bPlay').textContent='Play';$('#bPlay').setAttribute('aria-pressed','false')}
 function togglePlay(){if(playing){stopPlay();return}goFilm(false);startPlay()}
 addEventListener('keydown',function(e){
-  var tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea')return;
+  var tag=(e.target.tagName||'').toLowerCase();if(phone||tag==='input'||tag==='textarea')return;
   if(e.key===' '&&e.target===document.body){var r=trackRange();if(scrollY>=r.top-8&&scrollY<=r.top+r.len+8){e.preventDefault();togglePlay()}}
   if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.altKey&&chapters.length){e.preventDefault();var idx=0;for(var i=0;i<chapters.length;i++)if(p>=chapters[i].start-1e-6)idx=i;idx=Math.min(chapters.length-1,Math.max(0,idx+(e.key==='ArrowRight'?1:-1)));scrollToP(Math.min(0.999,chapters[idx].start));draw(chapters[idx].start)}
 });
@@ -332,8 +354,77 @@ function buildStills(){
   });
 }
 
+/* ---------- phones: one clip per project ---------- */
+var shots=[], blobs={};
+function makeShot(pr){
+  var c=pr.clip,box=document.createElement('div');box.className='screen';box.style.setProperty('--w',c.width);box.style.setProperty('--h',c.height);
+  var v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';
+  v.setAttribute('aria-label',pr.name+'. '+pr.title+'. '+pr.description);
+  var b=document.createElement('button');b.type='button';b.className='tap';
+  box.appendChild(v);box.appendChild(b);
+  var s={box:box,video:v,btn:b,clip:c,name:pr.name,seen:0,near:false,held:reduced,wanted:false};
+  b.onclick=function(){
+    if(v.paused){s.held=false;shots.forEach(function(o){o.chosen=o===s});s.seen=Math.max(s.seen,1);pick()}
+    else{s.held=true;s.chosen=false;pick()}
+  };
+  v.addEventListener('playing',function(){mark(s,false)});
+  mark(s,true);shots.push(s);refresh();return s;
+}
+function mark(s,stopped){
+  s.box.classList.toggle('stopped',stopped&&(s.held||s.blocked));
+  s.btn.setAttribute('aria-label',(stopped?'Play ':'Pause ')+s.name+' animation');
+}
+/* positions are measured directly: inside an embedded page, observer margins are not reliable */
+var queued=0;
+function refresh(){if(!queued&&shots.length)queued=requestAnimationFrame(measure)}
+function measure(){
+  queued=0;var vh=innerHeight;
+  shots.forEach(function(s){
+    var r=s.box.getBoundingClientRect(),inside=Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,0));
+    s.seen=r.height?inside/Math.min(r.height,vh):0;
+    if(!s.seen){s.chosen=false;if(reduced)s.held=true}
+    var near=r.height>0&&r.bottom>-.8*vh&&r.top<1.8*vh;
+    if(near){if(!s.video.poster)s.video.poster=s.clip.poster}else unload(s);
+  });
+  pick();
+}
+addEventListener('scroll',refresh,{passive:true});
+addEventListener('resize',refresh);
+/* the file is fetched whole, so playback never depends on the host serving it in pieces */
+function fileFor(url){
+  if(!blobs[url])blobs[url]=fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
+    .then(function(b){return URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'}))})
+    .catch(function(){delete blobs[url];return url});
+  return blobs[url];
+}
+function unload(s){
+  if(!s.wanted)return;s.wanted=false;s.video.pause();s.video.removeAttribute('src');s.video.load();mark(s,true);
+}
+/* exactly one clip runs: the one tapped, otherwise the one filling most of the screen */
+function pick(){
+  var best=null;
+  shots.forEach(function(s){if(s.held||s.seen<.5||document.hidden)return;if(!best||(s.chosen&&!best.chosen)||(!!s.chosen===!!best.chosen&&s.seen>best.seen+.01))best=s});
+  shots.forEach(function(s){if(s!==best){if(!s.video.paused)s.video.pause();mark(s,true)}});
+  if(!best)return;
+  if(best.wanted&&best.video.getAttribute('src')){play(best);return}
+  if(best.wanted)return;
+  best.wanted=true;
+  fileFor(best.clip.video).then(function(u){if(!best.wanted)return;best.video.src=u;pick()});
+}
+function play(s){
+  if(!s.video.paused)return;
+  var p=s.video.play();
+  if(p&&p.then)p.then(function(){s.blocked=false},function(e){if(e&&e.name==='NotAllowedError'){s.blocked=true;mark(s,true)}});
+}
+function dropShot(s){unload(s);shots.splice(shots.indexOf(s),1);refresh()}
+document.addEventListener('visibilitychange',function(){if(shots.length)pick()});
+function buildClips(){
+  var host=$('#clips');
+  DATA.projects.forEach(function(pr){var s=makeShot(pr);s.box.id='clip-'+pr.id;host.appendChild(s.box)});
+}
+
 /* ---------- index ---------- */
-var openId=null, panelRaf=0, panelMod=null, scrollBefore=0;
+var openId=null, panelRaf=0, panelMod=null, panelShot=null, scrollBefore=0;
 function buildIndex(){
   var host=$('#rows');
   DATA.projects.forEach(function(pr){
@@ -364,25 +455,35 @@ function openPanel(id,setHash){
   pn.style.setProperty('--pbg',pr.colours.bg);pn.style.setProperty('--pink',pr.colours.ink);pn.style.setProperty('--pacc',pr.colours.accent);
   pn.innerHTML='<div class="vis" id="vis-'+id+'"></div><div class="side"><div class="meta">'+esc(pr.title)+(pr.label?' · '+esc(pr.label):'')+'</div><p class="desc">'+esc(pr.description)+'</p><div class="inter" id="int-'+id+'" hidden><p class="hint">'+esc(pr.panel.hint)+' <em>Sample content.</em></p><div class="mount"></div></div><div class="bottom">'+(pr.link?'<a class="go" href="'+esc(pr.link)+'" target="_blank" rel="noopener">Open '+esc(pr.name)+'</a>':'')+'<button class="close">Close</button></div></div>';
   pn.querySelector('.close').onclick=function(){closePanel()};
-  var vis=pn.querySelector('.vis'),f=document.createElement('iframe');f.title=pr.name+' scene';f.tabIndex=-1;f.style.width='1440px';f.style.height='900px';vis.appendChild(f);
-  function fit(){f.style.transform='scale('+(vis.clientWidth/1440)+')'}fit();pn._fit=fit;addEventListener('resize',fit);
-  f.onload=function(){var sc=f.contentWindow.scene;Promise.resolve(sc&&sc.ready).then(function(){fit();if(reduced){sc.seek(0.5);return}
-    var t0=performance.now(),LEN=18000;(function loop(t){if(openId!==id)return;sc.seek(((t-t0)%LEN)/LEN);panelRaf=requestAnimationFrame(loop)})(t0)})};
-  f.src=pr.scene;
-  mountInteraction(pr,pn);
+  var vis=pn.querySelector('.vis');
+  if(phone){panelShot=makeShot(pr);vis.appendChild(panelShot.box)}
+  else if(pr.panel.id!=='bluepatch')loopScene(pr,pn,vis,id);
+  /* Blue Patch's interaction is a player for the same animation: never run it twice */
+  if(pr.panel.id!=='bluepatch'||!phone)mountInteraction(pr,pn);
   if(setHash&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
   row.scrollIntoView({block:'start',behavior:reduced?'auto':'smooth'});
+}
+function loopScene(pr,pn,vis,id){
+  var f=document.createElement('iframe');f.title=pr.name+' scene';f.tabIndex=-1;f.style.width='1440px';f.style.height='900px';vis.appendChild(f);
+  function fit(){f.style.transform='scale('+(vis.clientWidth/1440)+')'}fit();pn._fit=fit;addEventListener('resize',fit);
+  f.onload=function(){var sc=f.contentWindow.scene;Promise.resolve(sc&&sc.ready).then(function(){fit();if(reduced){sc.seek(0.5);return}
+    var t0=performance.now(),LEN=18000;(function loop(t){if(openId!==id)return;var r=vis.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)sc.seek(((t-t0)%LEN)/LEN);panelRaf=requestAnimationFrame(loop)})(t0)})};
+  f.src=pr.scene;
 }
 function closePanel(silent){
   if(!openId)return;var id=openId;openId=null;cancelAnimationFrame(panelRaf);
   if(panelMod&&panelMod.unmount){try{panelMod.unmount()}catch(e){}}panelMod=null;
+  if(panelShot){var gone=panelShot;panelShot=null;dropShot(gone)}
   var row=$('#row-'+id);row.classList.remove('openrow');row.querySelector('.head').setAttribute('aria-expanded','false');$('#pn-'+id).innerHTML='';
   if(!silent){history.pushState(null,'',location.pathname+location.search);scrollTo(0,scrollBefore)}
+  refresh();
 }
 function openFromHash(){var id=location.hash.slice(1);if(byId[id]&&openId!==id)openPanel(id,false);else if(!id&&openId)closePanel(true)}
 function mountInteraction(pr,pn){
   var host=pn.querySelector('#int-'+pr.id);var s=document.createElement('script');s.src='panels/'+pr.panel.id+'.js';
-  s.onload=function(){var m=window.PANELS&&window.PANELS[pr.panel.id];if(m&&openId===pr.id){host.hidden=false;panelMod=m;m.mount(host.querySelector('.mount'),pr)}};
+  s.onload=function(){var m=window.PANELS&&window.PANELS[pr.panel.id];if(!m||openId!==pr.id||panelMod===m)return;panelMod=m;
+    if(pr.panel.id==='bluepatch'){var vis=pn.querySelector('.vis');vis.classList.add('player');m.mount(vis,pr)}
+    else{host.hidden=false;m.mount(host.querySelector('.mount'),pr)}};
   s.onerror=function(){/* panel interaction not built yet: nothing is shown */};
   document.head.appendChild(s);
 }
