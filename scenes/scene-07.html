@@ -78,6 +78,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--red);color:var
   #txt .disc{font-size:10px}
   .fx-rise .w{filter:none}
 }
+/* very short phones: tighten the type so the whole caption stays on screen */
+@media (max-aspect-ratio:1/1) and (max-height:660px){
+  #txt{gap:8px;padding-top:12px}
+  #txt h1{font-size:24px}
+  #txt .body{font-size:14px;line-height:1.4}
+  #txt .eyebrow,#txt .disc{font-size:9.5px}
+}
 /* calendar removed from the film (director) */
 #calPlane,#prog{display:none!important}
 </style>
@@ -98,10 +105,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--red);color:var
   <div id="panel"></div>
   <div id="txt" data-draft="true">
     <div class="eyebrow" id="chip">07 · Coca-Cola: New Coke · Unofficial · Founder &amp; Creative Director, SMT</div>
-    <h1 class="cap fx-flip" data-a=".05" data-b=".09">New Coke, <b style="white-space:nowrap">1985</b></h1>
+    <h1 class="cap fx-flip" data-a=".05" data-b=".09">The day Coke changed <b style="white-space:nowrap">its recipe</b></h1>
     <div class="body">
-      <span class="cap fx-rise" data-a=".07" data-b=".1">An unofficial motion piece on Coca-Cola's <b>1985</b> recipe change.</span>
-      <span class="cap fx-rise" data-a=".075" data-b=".11">The glass counts up from 1886, a tick a year, until the recipe changes and a crack runs across it.</span>
+      <span class="cap fx-rise" data-a=".07" data-b=".1">In <b>1985</b>, Coca-Cola replaced a 99-year-old recipe with New Coke. Public anger brought the original back 79 days later.</span>
+      <span class="cap fx-rise" data-a=".075" data-b=".11">The glass counts up from 1886 until the recipe changes and it cracks.</span>
     </div>
     <div class="disc cap fx-type" data-a=".08" data-b=".11">UNOFFICIAL · NOT AFFILIATED WITH THE COCA-COLA COMPANY</div>
   </div>

@@ -33,7 +33,7 @@ var ART={
  bluepatch:{tip:'An animation about bringing a buried pond back.',art:[
   [el(0,16,44,19),MAIN],[el(-3,16,28,11),B],[el(-3,16,12,4),'none'],['M4 -36Q18 -18 15 -10A11 11 0 0 1 -7 -10Q-10 -18 4 -36Z',X],
   ['M-34 12Q-36 -6 -30 -22'],[el(-30,-24,3.5,9),B],['M-26 12Q-22 0 -18 -6'],['M32 12Q36 -4 44 -12Q42 2 32 12Z',CR]]},
- coke:{tip:'Unofficial motion piece on the 1985 recipe change.',art:[
+ coke:{tip:'Unofficial motion piece: the day Coke changed its recipe.',art:[
   ['M-10 -26H4V-16Q14 -8 14 4V32Q14 36 10 36H-16Q-20 36 -20 32V4Q-20 -8 -10 -16Z',CR],[rr(-12,-34,18,8,2),MAIN],[rr(-20,4,34,17),X],[star(-3,12,7),CR],
   [el(25,-8,5),'none'],[el(32,-23,3.5),'none'],[el(23,-32,2.5),'none'],['M-36 -8L-28 -4'],['M-38 8H-28']]},
  fyndr:{tip:'An AI shopping assistant comparing offers across Indian retailers.',art:[
