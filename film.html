@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Journey Film</title>
+<style>
+/* film.html: one full-viewport film made of eleven scene files.
+   No controls, no links, no network: the portfolio page drives it through window.film. */
+html,body{margin:0;height:100%;overflow:hidden;background:#e8e2d2}
+#stage{position:fixed;inset:0;overflow:hidden;contain:strict}
+#stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;margin:0;padding:0;display:block;
+  pointer-events:none;visibility:hidden}
+#stage iframe.live{visibility:visible}
+#stage iframe.front{z-index:2}
+#stage iframe.back{z-index:1}
+</style>
+</head>
+<body>
+<div id="stage" aria-live="off"></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------------------------------------------------------------------------
+   THE CONFIG LIST. The one place the film's chapters are defined.
+   seconds = how long the scene plays at normal speed. `start` (the film
+   position p, 0..1, where the scene begins) is derived from these seconds
+   and exported in film.chapters, so changing a length moves every later start.
+   Lengths were tuned so the camera speed matches across the joins
+   (see film-report.md); they are not limits.
+   still = the scene's own p (0..1) of one calm, text-visible frame, for
+   reduced motion.
+--------------------------------------------------------------------------- */
+var FILM_CONFIG = [
+  { projectId: 'opening',   scene: '00', seconds: 7.2, still: 0.50 },
+  { projectId: 'echelle',   scene: '01', seconds: 6, still: 0.70 },
+  { projectId: 'sublevo',   scene: '02', seconds: 5.7, still: 0.70 },
+  { projectId: 'snitch',    scene: '03', seconds: 6, still: 0.70 },
+  { projectId: 'porter',    scene: '04', seconds: 4.8, still: 0.60 },
+  { projectId: 'coquest',   scene: '05', seconds: 6.6, still: 0.70 },
+  { projectId: 'bluepatch', scene: '06', seconds: 7.2, still: 0.30 },
+  { projectId: 'coke',      scene: '07', seconds: 6, still: 0.50 },
+  { projectId: 'fyndr',     scene: '08', seconds: 6, still: 0.60 },
+  { projectId: 'loom',      scene: '09', seconds: 6, still: 0.30 },
+  { projectId: 'alumni',    scene: '10', seconds: 5.4, still: 0.86 }
+];
+
+var TOTAL = FILM_CONFIG.reduce(function(s, c){ return s + c.seconds; }, 0);
+var chapters = (function(){
+  var acc = 0;
+  return FILM_CONFIG.map(function(c, i){
+    var start = acc / TOTAL;
+    acc += c.seconds;
+    var end = i === FILM_CONFIG.length - 1 ? 1 : acc / TOTAL;
+    return Object.freeze({ projectId: c.projectId, start: start, end: end, seconds: c.seconds, scene: c.scene });
+  });
+})();
+var LAST = chapters.length - 1;
+
+function clamp01(v){ v = +v; return v > 0 ? (v < 1 ? v : 1) : 0; }
+
+/* Film p -> (scene index, local p). Deterministic. A boundary belongs to the
+   later scene at local 0; p = 1 is the last scene at local 1. */
+function locate(p){
+  p = clamp01(p);
+  if (p >= 1) return { index: LAST, local: 1 };
+  var i = LAST;
+  while (i > 0 && p < chapters[i].start) i--;
+  var c = chapters[i];
+  var local = (p - c.start) / (c.end - c.start);
+  return { index: i, local: local < 0 ? 0 : local > 1 ? 1 : local };
+}
+
+/* ---- two iframe slots: the one on screen (front) and the one behind it ---- */
+var stage = document.getElementById('stage');
+function makeSlot(){
+  var f = document.createElement('iframe');
+  f.setAttribute('scrolling', 'no');
+  f.setAttribute('tabindex', '-1');
+  f.className = 'back';
+  stage.appendChild(f);
+  return { el: f, index: -1, ready: false, token: 0, pendingLocal: 0, settle: null };
+}
+var A = makeSlot(), B = makeSlot();
+var front = A, back = B;
+
+function sceneOf(slot){
+  try { return slot.el.contentWindow && slot.el.contentWindow.scene; } catch (e) { return null; }
+}
+function frames(win, n){
+  return new Promise(function(res){
+    var raf = (win && win.requestAnimationFrame) ? win.requestAnimationFrame.bind(win) : requestAnimationFrame;
+    (function step(k){ if (k <= 0) return res(); raf(function(){ step(k - 1); }); })(n);
+  });
+}
+
+/* Point a slot at scene `index`, pre-seeked to `local`. Resolves when the frame
+   is drawn (or rejects if superseded). Reuses the slot if it already holds it. */
+function load(slot, index, local){
+  slot.pendingLocal = local;
+  if (slot.index === index && slot.settle) {
+    return slot.settle.then(function(){ seekSlot(slot, slot.pendingLocal); });
+  }
+  var token = ++slot.token;
+  slot.index = index;
+  slot.ready = false;
+  slot.settle = new Promise(function(res, rej){
+    slot.el.onload = function(){
+      if (token !== slot.token) return;
+      var sc = sceneOf(slot);
+      if (!sc || typeof sc.seek !== 'function') return rej(new Error('scene ' + chapters[index].scene + ' has no window.scene'));
+      Promise.resolve(sc.ready).then(function(){
+        if (token !== slot.token) return rej('stale');
+        sc.seek(slot.pendingLocal);
+        return frames(slot.el.contentWindow, 2);
+      }).then(function(){
+        if (token !== slot.token) return rej('stale');
+        slot.ready = true;
+        slot.el.classList.add('live');
+        res();
+      }, rej);
+    };
+  });
+  slot.settle.catch(function(){}); // superseded loads are expected while scrubbing
+  slot.el.title = 'Scene ' + chapters[index].scene;
+  slot.el.src = './scenes/scene-' + chapters[index].scene + '.html';
+  return slot.settle;
+}
+function seekSlot(slot, local){
+  slot.pendingLocal = local;
+  if (!slot.ready) return;
+  var sc = sceneOf(slot);
+  if (sc) sc.seek(local);
+}
+function swap(){
+  var t = front; front = back; back = t;
+  front.el.className = 'front live';
+  back.el.className = 'back' + (back.ready ? ' live' : '');
+  front.el.removeAttribute('aria-hidden');
+  front.el.inert = false;
+  back.el.setAttribute('aria-hidden', 'true');
+  back.el.inert = true;
+}
+
+/* ---- the film state ---- */
+var want = locate(0);
+var filmP = 0;
+var shownChapter = -1;
+var busy = null;          // promise of the load in flight for `want.index`
+var settledWaiters = [];
+
+function preloadNext(){
+  var n = front.index + 1;
+  if (n > LAST) return Promise.resolve();
+  return load(back, n, 0).catch(function(){});
+}
+function notifySettled(){
+  if (front.index !== want.index || !front.ready) return;
+  var next = front.index + 1;
+  if (next <= LAST && !(back.index === next && back.ready)) return;
+  var w = settledWaiters; settledWaiters = [];
+  w.forEach(function(r){ r(); });
+}
+
+function showBack(){
+  seekSlot(back, want.local);   // draw the wanted frame, then put it on screen in the same task
+  swap();
+  resolveReady();
+  preloadNext().then(notifySettled);
+  notifySettled();
+}
+
+function apply(){
+  var idx = want.index;
+  if (front.index === idx) {
+    if (!front.ready) { front.settle.then(apply, function(){}); return; }
+    seekSlot(front, want.local);
+    var n = front.index + 1;
+    if (n <= LAST && back.index !== n) preloadNext().then(notifySettled);
+    else if (n <= LAST && back.pendingLocal !== 0) seekSlot(back, 0);
+    notifySettled();
+    return;
+  }
+  if (back.index === idx && back.ready) { showBack(); return; }
+  /* Far seek: load the wanted scene behind the current still and swap once it is drawn.
+     Until then the old frame stays on screen (a still, never a blank). */
+  load(back, idx, want.local).then(function(){
+    if (want.index !== idx || back.index !== idx) return;
+    showBack();
+  }, function(){});
+}
+
+var resolveReady;
+var ready = new Promise(function(r){ resolveReady = r; });
+
+function seek(p){
+  filmP = clamp01(p);
+  want = locate(filmP);
+  if (want.index !== shownChapter) {
+    shownChapter = want.index;
+    if (typeof film.onchapter === 'function') {
+      try { film.onchapter(want.index, chapters[want.index]); } catch (e) { setTimeout(function(){ throw e; }); }
+    }
+  }
+  apply();
+}
+
+var film = {
+  seek: seek,
+  chapters: Object.freeze(chapters),
+  config: Object.freeze(FILM_CONFIG.map(function(c){ return Object.freeze(Object.assign({}, c)); })),
+  durationSeconds: TOTAL,
+  ready: ready,
+  current: function(){ return want.index; },
+  position: function(){ return filmP; },
+  locate: locate,
+  onchapter: null,
+  /* One calm still per scene for reduced motion: film p values (with the scene's own p). */
+  stills: function(){
+    return FILM_CONFIG.map(function(c, i){
+      var ch = chapters[i];
+      return { index: i, projectId: c.projectId, p: ch.start + c.still * (ch.end - ch.start), localP: c.still };
+    });
+  },
+  /* Resolves once the frame for the last seek is on screen and the next scene is preloaded. */
+  settled: function(){
+    return new Promise(function(r){ settledWaiters.push(r); notifySettled(); });
+  }
+};
+window.film = film;
+
+/* start on the first frame (the host may seek elsewhere before this lands) */
+A.el.setAttribute('aria-hidden', 'true'); A.el.inert = true;
+B.el.setAttribute('aria-hidden', 'true'); B.el.inert = true;
+apply();
+})();
+</script>
+</body>
+</html>

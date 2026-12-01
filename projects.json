@@ -1,0 +1,222 @@
+{
+  "site": {
+    "name": "Guneesh",
+    "role": "UI and motion designer",
+    "welcome": "Here is my journey",
+    "contact": {
+      "email": "guneesh922@gmail.com",
+      "linkedin": "https://www.linkedin.com/in/guneesh-gupta-625365377/",
+      "github": "https://github.com/Guneesh922"
+    },
+    "pageTitle": "Guneesh, UI and motion designer",
+    "also": [
+      {
+        "name": "Pass by Pass",
+        "note": "Team SpaceBros, NASA Space Apps 2026. NISAR satellite findings for the Andhra coast.",
+        "link": "https://guneesh922.github.io/spacebros-nisar/"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "echelle",
+      "n": "01",
+      "name": "Échelle Ventures",
+      "title": "Lead Web Designer",
+      "label": "",
+      "scene": "scenes/scene-01.html",
+      "link": "https://echelleventures.com",
+      "colours": {
+        "bg": "#e8e2d2",
+        "ink": "#17140d",
+        "accent": "#655e4e"
+      },
+      "description": "A homepage that links business projects with student talent through the image of a ladder.",
+      "panel": {
+        "id": "echelle",
+        "name": "Climb the ladder",
+        "hint": "Drag or scroll up the rungs to reveal each side."
+      }
+    },
+    {
+      "id": "sublevo",
+      "n": "02",
+      "name": "Sublevo",
+      "title": "Founder & Design Director",
+      "label": "",
+      "scene": "scenes/scene-02.html",
+      "link": "https://www.sublevo.app/about",
+      "colours": {
+        "bg": "#F3F3F3",
+        "ink": "#171C22",
+        "accent": "#3B4CA8"
+      },
+      "description": "Past papers for ISC Physics, Chemistry and Maths, organised by chapter.",
+      "panel": {
+        "id": "sublevo",
+        "name": "Fan the papers",
+        "hint": "A 3D stack of papers fans out by subject."
+      }
+    },
+    {
+      "id": "snitch",
+      "n": "03",
+      "name": "Snitch",
+      "title": "Lead UX & Visual Designer",
+      "label": "Unofficial concept",
+      "scene": "scenes/scene-03.html",
+      "link": "https://papaya-hummingbird-6b9288.netlify.app",
+      "colours": {
+        "bg": "#F3F3F3",
+        "ink": "#000000",
+        "accent": "#E16E50"
+      },
+      "description": "A concept homepage for menswear that opens like a garment, from a zipper into the brand story.",
+      "panel": {
+        "id": "snitch",
+        "name": "Pull the zipper",
+        "hint": "Pull the zip to open the story."
+      }
+    },
+    {
+      "id": "porter",
+      "n": "04",
+      "name": "Porter",
+      "title": "Lead UX & Visual Designer",
+      "label": "Unofficial concept",
+      "scene": "scenes/scene-04.html",
+      "link": "https://fastidious-taiyaki-97cbf1.netlify.app",
+      "colours": {
+        "bg": "#EFEAE1",
+        "ink": "#1A1A1A",
+        "accent": "#1B4DE4"
+      },
+      "description": "A concept for a city street that helps you say what you need to move.",
+      "panel": {
+        "id": "porter",
+        "name": "Pick a move",
+        "hint": "Pick one of the four and the street responds."
+      }
+    },
+    {
+      "id": "coquest",
+      "n": "05",
+      "name": "CoQuest One Flight",
+      "title": "Lead Web Experience Designer",
+      "label": "Concept",
+      "scene": "scenes/scene-05.html",
+      "link": "https://charming-cocada-6ac388.netlify.app",
+      "colours": {
+        "bg": "#090909",
+        "ink": "#F2F2F2",
+        "accent": "#818CF8"
+      },
+      "description": "A concept redesign of CoQuest's site, flown by a paper plane past generic college advice.",
+      "panel": {
+        "id": "coquest",
+        "name": "Steer the plane",
+        "hint": "Steer the plane; vague answers streak past."
+      }
+    },
+    {
+      "id": "bluepatch",
+      "n": "06",
+      "name": "Blue Patch Initiative",
+      "title": "Lead Motion Designer",
+      "label": "Animation only",
+      "scene": "scenes/scene-06.html",
+      "link": "",
+      "colours": {
+        "bg": "#E0E1DD",
+        "ink": "#1B263B",
+        "accent": "#415A77"
+      },
+      "description": "An animation about how a buried pond in Gurugram can come back. Not a website.",
+      "panel": {
+        "id": "bluepatch",
+        "name": "Play the pond",
+        "hint": "The animation in a designed player with chapter marks."
+      }
+    },
+    {
+      "id": "coke",
+      "n": "07",
+      "name": "Coca-Cola: New Coke",
+      "title": "Founder & Creative Director, SMT",
+      "label": "Unofficial",
+      "scene": "scenes/scene-07.html",
+      "link": "https://elegant-kleicha-b80367.netlify.app",
+      "colours": {
+        "bg": "#1A0507",
+        "ink": "#FFF7E6",
+        "accent": "#F0C27A"
+      },
+      "description": "An unofficial motion piece on Coca-Cola's 1985 New Coke recipe change.",
+      "panel": {
+        "id": "coke",
+        "name": "Drop a coin",
+        "hint": "Drop a coin to play it."
+      }
+    },
+    {
+      "id": "fyndr",
+      "n": "08",
+      "name": "Fyndr",
+      "title": "Founder & Design Director",
+      "label": "",
+      "scene": "scenes/scene-08.html",
+      "link": "https://fyndr.guneesh922.workers.dev",
+      "colours": {
+        "bg": "#FFF7E6",
+        "ink": "#111111",
+        "accent": "#FF3DA1"
+      },
+      "description": "An AI shopping assistant that compares offers across Indian retailers, in a loud, outlined, sticker-like interface.",
+      "panel": {
+        "id": "fyndr",
+        "name": "Press a chip",
+        "hint": "Chips press down and sort sample offers."
+      }
+    },
+    {
+      "id": "loom",
+      "n": "09",
+      "name": "Loom",
+      "title": "Founder & Design Director",
+      "label": "Early access",
+      "scene": "scenes/scene-09.html",
+      "link": "https://loom-cad.vercel.app",
+      "colours": {
+        "bg": "#0a0a0b",
+        "ink": "#ECEBE7",
+        "accent": "#FF7A45"
+      },
+      "description": "A 3D modelling studio in the browser: drive it with help on tap, or describe the part and let Loom drive.",
+      "panel": {
+        "id": "loom",
+        "name": "Switch the mode",
+        "hint": "Switch between Manual + Assist and Generate."
+      }
+    },
+    {
+      "id": "alumni",
+      "n": "10",
+      "name": "Alumni Connect",
+      "title": "Lead UI/UX Designer",
+      "label": "Concept, sample profiles",
+      "scene": "scenes/scene-10.html",
+      "link": "https://alumni-connect-gray-psi.vercel.app",
+      "colours": {
+        "bg": "#FFFCEF",
+        "ink": "#0A0A0A",
+        "accent": "#FFC602"
+      },
+      "description": "A concept for SHIKSHA Connect, a school alumni network, in bold yellow and heavy borders.",
+      "panel": {
+        "id": "alumni",
+        "name": "Filter the alumni",
+        "hint": "Filter sample alumni cards."
+      }
+    }
+  ]
+}
