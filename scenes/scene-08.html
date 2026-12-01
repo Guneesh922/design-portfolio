@@ -63,7 +63,7 @@ body{font-family:"IN","Inter",system-ui,sans-serif;color:var(--ink)}
 <body>
 <div id="frame"></div><div id="stage"><div id="world"><div id="table"><div id="paper"></div></div></div></div>
 <aside id="copy" data-draft="true"><div class="wrap"><div class="cs"></div><div class="cc">
-  <span class="eb"><i></i>08 · FYNDR · FOUNDER &amp; DESIGN DIRECTOR</span>
+  <span class="eb"><i></i>07 · FYNDR · FOUNDER &amp; DESIGN DIRECTOR</span>
   <h2>A shopping assistant with a <span class="sc">loud</span> <span class="pk">look</span></h2>
   <p class="bd">Fyndr is an AI shopping assistant that compares offers across Indian retailers. I gave it a sticker-like interface: ink borders, hard shadows, candy colours. Chips press down and re-sort the sample offers.</p>
 </div></div></aside>
@@ -274,6 +274,111 @@ const ready=Promise.all(fonts).then(()=>document.fonts.ready).then(()=>{
 });
 addEventListener('resize',()=>{if(L.grain){layout();draw(cur);}});
 window.scene={seek,ready};
+})();
+</script>
+<script>
+/* Join 06 to 07 (Blue Patch to Fyndr). Scene 06 ends under water, still diving, with the surface leaving the top of the frame.
+   This picks up that exact frame: the dive carries on, Fyndr's stickers float up past the lens, and the camera flies
+   into the biggest one, which opens onto the scene. Everything is a function of p, and it is over before p .096,
+   so the recorded phone clip (from p .10) never shows it. */
+(function(){
+  var END=0.096, WATER='#415A77', INK='#0B0B0F', CREAM='#FFF7E6', PINK='#FF3DA1';
+  var cv=document.createElement('canvas');
+  cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40;visibility:hidden';
+  document.body.appendChild(cv);
+  var g=cv.getContext('2d'), last=0;
+  var cl=function(v){return v<0?0:v>1?1:v};
+  var seg=function(p,a,b){return cl((p-a)/(b-a))};
+  var sm=function(t){return t*t*(3-2*t)};
+  var out=function(t){return 1-Math.pow(1-t,3)};
+  var lerp=function(a,b,t){return a+(b-a)*t};
+  /* x and size as fractions of the frame; each rises from below to above between its own two moments */
+  var CHIPS=[
+    {t:'Best unit price', c:'#FFFDF6', x:.17, s:.80, a:.004, b:.066, r:-9, w:1},
+    {t:'50% OFF',         c:'#C6FF4B', x:.80, s:.95, a:.008, b:.062, r:8,  w:-1},
+    {t:'Discounted',      c:'#FFFDF6', x:.64, s:.58, a:.001, b:.078, r:-5, w:1},
+    {t:'BEST PRICE',      c:'#FFE34D', x:.30, s:1.15,a:.020, b:.074, r:6,  w:-1},
+    {t:'Relevance',       c:'#6D28FF', x:.88, s:.66, a:.018, b:.086, r:-11,w:1,k:'#FFFDF6'},
+    {t:'Price: low to high',c:'#FFFDF6',x:.10,s:.52, a:.026, b:.090, r:10, w:-1}
+  ];
+  var BUBBLES=[[.08,.30,5],[.23,.72,9],[.37,.18,4],[.46,.86,7],[.57,.46,5],[.69,.12,10],[.74,.64,4],[.86,.38,7],[.93,.80,5],[.15,.52,3]];
+  function pill(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))}
+  function sticker(cx,cy,w,h,rad,rot,fill,bw,sh){
+    g.save();g.translate(cx,cy);g.rotate(rot*Math.PI/180);
+    g.fillStyle=INK;pill(-w/2+sh,-h/2+sh,w,h,rad);g.fill();
+    g.fillStyle=fill;pill(-w/2,-h/2,w,h,rad);g.fill();
+    g.lineWidth=bw;g.strokeStyle=INK;g.stroke();
+    g.restore();
+  }
+  function label(text,cx,cy,rot,px,colour,alpha){
+    g.save();g.globalAlpha=alpha;g.translate(cx,cy);g.rotate(rot*Math.PI/180);
+    g.font='700 '+px+'px SG, "Space Grotesk", sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle=colour;g.fillText(text,0,px*.04);g.restore();
+  }
+  function draw(p){
+    last=p;
+    if(p>=END){cv.style.visibility='hidden';return}
+    cv.style.visibility='visible';
+    var W=innerWidth,H=innerHeight,d=Math.min(2,window.devicePixelRatio||1);
+    if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+    g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;
+    g.fillStyle=WATER;g.fillRect(0,0,W,H);
+    var u=Math.min(W,H*1.25)/1440;
+
+    /* the surface, where scene 06 left it, slides off the top */
+    var up=sm(seg(p,0,0.022))*46;
+    g.fillStyle='#526983';g.beginPath();g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,36-up);g.lineTo(0,25-up);g.closePath();g.fill();
+    g.fillStyle='#556A83';g.fillRect(0,0,W,Math.max(0,7-up));
+
+    /* bubbles streaming upward */
+    var rise=seg(p,0.002,0.07);
+    g.lineWidth=1.5;g.strokeStyle='rgba(224,235,245,.55)';
+    BUBBLES.forEach(function(b){
+      var y=H*(1.08+b[1]*.9)-rise*H*2.1;
+      if(y<-20||y>H+20)return;
+      g.beginPath();g.arc(W*b[0]+Math.sin(p*190+b[1]*20)*5,y,b[2]*Math.max(.7,u*1.4),0,Math.PI*2);g.stroke();
+    });
+
+    /* the stickers float up, growing as the lens reaches them */
+    CHIPS.forEach(function(c){
+      var t=seg(p,c.a,c.b);if(t<=0||t>=1)return;
+      var s=c.s*Math.max(.62,u*1.3)*lerp(.75,1.6,t), px=30*s, h=74*s;
+      g.font='700 '+px+'px SG, "Space Grotesk", sans-serif';
+      var w=g.measureText(c.t).width+62*s;
+      var cx=W*(c.x+(c.x-.5)*.55*t*t), cy=lerp(H+h*1.2,-h*1.4,t), rot=c.r+c.w*7*t;
+      sticker(cx,cy,w,h,h/2,rot,c.c,5*s,9*s);
+      label(c.t,cx,cy,rot,px,c.k||INK,1);
+    });
+
+    /* the one we fly into: it surfaces in the middle, holds for a beat, then fills the frame */
+    var come=out(seg(p,0.012,0.044)); if(come<=0)return;
+    var dive=seg(p,0.042,END), e=Math.pow(dive,1.55);
+    var s0=Math.max(.6,u), w0=430*s0, h0=190*s0;
+    var grow=Math.pow(Math.max(W/w0,H/h0)*1.35,e);
+    var w=w0*grow*lerp(.7,1,come), h=h0*grow*lerp(.7,1,come);
+    var cx=W/2, cy=lerp(H+h0,H*.5,come), rot=lerp(-12,-3,come)*(1-sm(dive));
+    var bw=lerp(7*s0,22*s0,e), sh=lerp(12*s0,34*s0,e), rad=lerp(h0/2,46*s0,sm(cl(dive*1.6)))*lerp(1,1.6,e);
+    var clear=sm(seg(p,0.048,0.064));
+    g.save();g.translate(cx,cy);g.rotate(rot*Math.PI/180);
+    /* pink then ink, like Fyndr's stamp on the best offer */
+    g.beginPath();g.roundRect(-w/2+sh*1.7,-h/2+sh*1.7,w,h,rad);g.fillStyle=INK;g.fill();
+    g.beginPath();g.roundRect(-w/2+sh,-h/2+sh,w,h,rad);g.fillStyle=PINK;g.fill();g.lineWidth=bw*.6;g.strokeStyle=INK;g.stroke();
+    /* the window: cut right through to the scene, then lay the sticker's cream face over it and fade it away */
+    g.beginPath();g.roundRect(-w/2,-h/2,w,h,rad);
+    g.globalCompositeOperation='destination-out';g.fillStyle='#000';g.fill();
+    g.globalCompositeOperation='source-over';
+    if(clear<1){g.globalAlpha=1-clear;g.fillStyle=CREAM;g.fill();g.globalAlpha=1}
+    g.lineWidth=bw;g.strokeStyle=INK;g.stroke();
+    g.restore();
+    var txt=1-sm(seg(p,0.046,0.058));
+    if(txt>0)label('Fyndr',cx,cy,rot,96*s0*grow*lerp(.7,1,come),INK,txt);
+  }
+  var s=window.scene.seek, ready=window.scene.ready;
+  window.scene.seek=function(p){s(p);draw(cl(+p||0))};
+  window.scene.ready=Promise.resolve(ready).then(function(){draw(last)});
+  addEventListener('resize',function(){draw(last)});
+  draw(0);
 })();
 </script>
 <script>

@@ -30,7 +30,9 @@ a{color:inherit}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .btn{padding:14px 28px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:500;font-size:16px;min-height:52px;transition:background .2s,color .2s}
 .btn.primary{background:var(--ink);color:var(--paper)}
-.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (hover:hover){.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}}
+.btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:scale(.97)}
 #wLinks{display:flex;flex-wrap:wrap;gap:4px 24px;margin:32px 0 0;padding-top:20px;border-top:1px solid var(--line);align-self:stretch;max-width:420px}
 #wLinks a{font:500 14px/1 var(--text);padding:6px 0;text-underline-offset:5px;text-decoration-color:var(--line)}
 #wLinks a:hover{text-decoration-color:var(--accent);color:var(--accent)}
@@ -57,14 +59,14 @@ a{color:inherit}
 @keyframes ink{from{fill-opacity:0;stroke-opacity:0}30%{stroke-opacity:1}to{fill-opacity:1;stroke-opacity:1}}
 @keyframes fade{from{opacity:0}}
 #dcap{margin:8px 0 0;min-height:1.5em;text-align:center;font:italic 300 17px/1.45 var(--display);color:var(--ink-2)}
-@media (max-width:860px){.wmain{grid-template-columns:minmax(0,1fr)}.doodle{max-width:520px;max-height:none}#wh{font-size:clamp(52px,16vw,96px)}.doodle .lab{font-size:19px}}
+@media (max-width:860px){.wmain{grid-template-columns:minmax(0,1fr)}.doodle{max-width:520px;max-height:none}#wh{font-size:clamp(52px,16vw,96px)}.doodle .lab{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.doodle *{animation:none!important}.btn,.doodle .hv{transition:none}}
 
 /* Film */
 #film{position:relative}
 #track{position:relative}
 #sticky{position:sticky;top:0;height:calc(100svh - var(--bar));background:var(--paper);overflow:hidden}
-#sticky iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper)}
+#sticky iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--paper);pointer-events:none}  /* nothing in the film is clickable; this lets wheel and touch reach the page */
 #ph{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;text-align:center;padding:24px;background:var(--paper-2);color:var(--ink-2)}
 #ph b{font:400 28px/1.2 var(--display);color:var(--ink)}
 .reduced #track{display:none}
@@ -84,9 +86,20 @@ html.phone{--bar:0px}
 .phone #clips{display:grid;gap:20px;padding:20px 8px}
 .screen{position:relative;margin:0 auto;width:min(100%,calc((100svh - 16px) * var(--w) / var(--h)));aspect-ratio:var(--w)/var(--h);border-radius:14px;overflow:hidden;background:var(--paper-2);box-shadow:0 0 0 1px rgba(23,20,13,.18);scroll-margin:8px 0}
 .screen video{display:block;width:100%;height:100%;object-fit:cover}
-.screen .tap{position:absolute;inset:0;width:100%;border:0;padding:0;background:none;display:flex;align-items:flex-start;justify-content:flex-end}
-.screen .tap::after{content:"";display:none;margin:12px;width:48px;height:48px;border-radius:50%;background:rgba(23,20,13,.82) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M19 15l15 9-15 9z' fill='%23fff'/%3E%3C/svg%3E")}
-.screen.stopped .tap::after{display:block}
+/* the phone's own video buttons are switched off, so only ours ever shows */
+.screen video::-webkit-media-controls,.screen video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+.screen video{pointer-events:none}
+.screen .tap{position:absolute;inset:0;width:100%;height:100%;border:0;padding:0;margin:0;background:none;outline:none;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* paper and ink, like the rest of the page; centred over the moving part of the picture, clear of the words below it */
+.screen .pb{position:absolute;left:50%;top:29%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;display:grid;place-items:center;background:rgba(246,242,232,.95);border:1.5px solid var(--ink);box-shadow:0 0 0 5px rgba(246,242,232,.35),0 10px 28px rgba(0,0,0,.28);opacity:0;visibility:hidden;transform:scale(.82);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.3),visibility 0s .25s}
+.screen .pb svg{width:28px;height:28px;fill:var(--ink);transition:opacity .2s}
+.screen.stopped .pb,.screen .tap:focus-visible .pb{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.screen .tap:active .pb{transform:scale(.92)}
+.screen .tap:focus-visible .pb{outline:3px solid var(--accent);outline-offset:5px}
+.screen.loading .pb svg{opacity:.25}
+.screen.loading .pb::after{content:"";position:absolute;inset:5px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.screen .pb{transition:none}.screen.loading .pb::after{animation-duration:2.4s}}
 @media (orientation:landscape){.phone #clips .screen{width:min(100%,380px)}}
 .phone .panel .vis{aspect-ratio:auto;overflow:visible;border:0;background:none}
 .phone .panel .vis .screen{width:min(100%,calc(72svh * var(--w) / var(--h)))}
@@ -95,7 +108,14 @@ html.phone{--bar:0px}
 /* Controls bar */
 #bar{position:fixed;left:0;right:0;bottom:0;height:var(--bar);padding:0 var(--pad) env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:16px;background:var(--ink);color:var(--paper);z-index:20}
 #bar button{background:transparent;border:1.5px solid color-mix(in srgb,var(--paper) 55%,transparent);color:var(--paper);border-radius:999px;padding:8px 16px;min-height:40px;font-size:15px;font-weight:500}
-#bar button:hover{background:color-mix(in srgb,var(--paper) 16%,transparent)}
+@media (hover:hover){#bar button:hover{background:color-mix(in srgb,var(--paper) 16%,transparent)}}
+#bar button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#bar button:active{background:color-mix(in srgb,var(--paper) 24%,transparent)}
+#bar #bPlay{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:104px}
+#bPlay svg{width:14px;height:14px;fill:currentColor;flex:none}
+#bPlay .i-pause,#bPlay[aria-pressed="true"] .i-play{display:none}
+#bPlay[aria-pressed="true"] .i-pause{display:block}
+#bar button:disabled{opacity:.45;cursor:default}
 #bar #chap{font:500 13px/1.2 var(--text);letter-spacing:.08em;text-transform:uppercase;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 220px}
 #prog{position:relative;flex:1 1 auto;height:40px;min-width:60px;cursor:pointer}
 #prog::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:color-mix(in srgb,var(--paper) 25%,transparent);border-radius:2px}
@@ -165,7 +185,7 @@ html.phone{--bar:0px}
     <div class="wl">
       <p id="wRole"></p>
       <h1 id="wh"></h1>
-      <p id="wLede">Ten design projects, one rung each.</p>
+      <p id="wLede">Nine design projects, one rung each.</p>
       <div class="btns">
         <button class="btn primary" id="dive">Dive in</button>
         <button class="btn" id="skipWork">Skip to the work</button>
@@ -192,7 +212,7 @@ html.phone{--bar:0px}
 
 <section id="index" aria-labelledby="ih">
   <h2 id="ih">The work</h2>
-  <p class="lede">Ten projects. Open a row to see it, what I did on it, and its link.</p>
+  <p class="lede">Nine projects. Open a row to see it, what I did on it, and its link.</p>
   <div id="rows"></div>
   <div id="also" hidden><h3>Also</h3><div id="alsoRows"></div></div>
 </section>
@@ -208,7 +228,7 @@ html.phone{--bar:0px}
 <nav id="bar" aria-label="Film controls">
   <button id="bSkip">Skip</button>
   <button id="bIndex">Index</button>
-  <button id="bPlay" aria-pressed="false">Play</button>
+  <button id="bPlay" aria-pressed="false"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.9c0-.8.9-1.3 1.6-.9l9.2 5.9c.7.4.7 1.4 0 1.8l-9.2 5.9c-.7.4-1.6-.1-1.6-.9z"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 5h3.4v14H6.5zM14.1 5h3.4v14h-3.4z"/></svg><span>Play</span></button>
   <span id="chap" aria-live="polite"></span>
   <div id="prog" role="slider" tabindex="0" aria-label="Film progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
 </nav>
@@ -258,7 +278,7 @@ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp
 
 /* ---------- film ---------- */
 var frame=$('#filmFrame'), track=$('#track'), ph=$('#ph');
-var p=0, playing=false, programmatic=false, lastT=0, wantP=0, raf=0;
+var p=0, playing=false, pending=false, programmatic=false, lastT=0, wantP=0, raf=0;
 function setupFilm(){
   if(phone){buildClips();return}
   if(reduced){buildStills();$('#bPlay').disabled=true;$('#bPlay').title='Motion is off (reduced motion)';return}
@@ -267,9 +287,9 @@ function setupFilm(){
     var t0=Date.now();
     (function wait(){
       var f=frame.contentWindow&&frame.contentWindow.film;
-      if(f){Promise.resolve(f.ready).then(function(){film=f;chapters=f.chapters;dur=f.durationSeconds||dur;ph.style.display='none';layout();buildTicks();onScroll();if(openId)$('#row-'+openId).scrollIntoView({block:'start'})})}
+      if(f){Promise.resolve(f.ready).then(function(){film=f;chapters=f.chapters;dur=f.durationSeconds||dur;ph.style.display='none';layout();buildTicks();onScroll();if(openId)$('#row-'+openId).scrollIntoView({block:'start'});else if(pending){goFilm(false);startPlay()}})}
       else if(Date.now()-t0<8000){setTimeout(wait,150)}
-      else{$('#phMsg').textContent='The approved film is not available yet. Controls below still work on the placeholder.';buildTicks(true);layout()}
+      else{$('#phMsg').textContent='The approved film is not available yet. Controls below still work on the placeholder.';stopPlay();buildTicks(true);layout()}
     })();
   });
   frame.src='film.html';
@@ -301,10 +321,13 @@ function onScroll(){
   if(inFilm){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){draw(pFromScroll())})}
 }
 addEventListener('scroll',onScroll,{passive:true});
-['wheel','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(e){if(playing&&(ev!=='keydown'||e.key!==' '))stopPlay()},{passive:true})});
+/* any touch, wheel or key hands control back to the visitor; tapping or pressing the play button itself toggles instead */
+['wheel','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(e){
+  if(ev!=='wheel'&&(ev==='touchstart'||e.key==='Enter'||e.key===' ')&&e.target&&e.target.closest&&e.target.closest('#bPlay'))return;
+  if((playing||pending)&&(ev!=='keydown'||e.key!==' '))stopPlay()},{passive:true})});
 function buildTicks(noFilm){
   var host=$('#prog');host.querySelectorAll('.tick').forEach(function(t){t.remove()});
-  var list=noFilm?DATA.projects.map(function(pr,i){return {projectId:pr.id,start:(i+1)/11}}).concat([{projectId:'opening',start:0}]).sort(function(a,b){return a.start-b.start}):chapters;
+  var list=noFilm?DATA.projects.map(function(pr,i){return {projectId:pr.id,start:(i+1)/(DATA.projects.length+1)}}).concat([{projectId:'opening',start:0}]).sort(function(a,b){return a.start-b.start}):chapters;
   if(noFilm)chapters=list;
   list.forEach(function(c,i){
     var b=document.createElement('button');b.className='tick';b.style.left=(c.start*100)+'%';
@@ -322,10 +345,14 @@ function goFilm(start){
   if(start)startPlay();
 }
 function goIndex(){stopPlay();$('#index').scrollIntoView({behavior:reduced?'auto':'smooth'})}
+function playButton(on){$('#bPlay span').textContent=on?'Pause':'Play';$('#bPlay').setAttribute('aria-pressed',on?'true':'false')}
 function startPlay(){
-  if(reduced||!film)return;
+  if(reduced)return;
+  if(!film){pending=true;playButton(true);return}  /* still loading: start as soon as it is ready */
+  pending=false;
+  if(playing)return;
   if(pFromScroll()>=0.999)scrollToP(0);
-  playing=true;$('#bPlay').textContent='Pause';$('#bPlay').setAttribute('aria-pressed','true');lastT=performance.now();wantP=pFromScroll();
+  playing=true;playButton(true);lastT=performance.now();wantP=pFromScroll();
   (function loop(t){
     if(!playing)return;
     var dt=(t-lastT)/1000;lastT=t;wantP+=dt/dur;
@@ -333,8 +360,8 @@ function startPlay(){
     scrollToP(wantP);draw(wantP);requestAnimationFrame(loop);
   })(performance.now());
 }
-function stopPlay(){playing=false;$('#bPlay').textContent='Play';$('#bPlay').setAttribute('aria-pressed','false')}
-function togglePlay(){if(playing){stopPlay();return}goFilm(false);startPlay()}
+function stopPlay(){playing=false;pending=false;playButton(false)}
+function togglePlay(){if(playing||pending){stopPlay();return}goFilm(false);startPlay()}
 addEventListener('keydown',function(e){
   var tag=(e.target.tagName||'').toLowerCase();if(phone||tag==='input'||tag==='textarea')return;
   if(e.key===' '&&e.target===document.body){var r=trackRange();if(scrollY>=r.top-8&&scrollY<=r.top+r.len+8){e.preventDefault();togglePlay()}}
@@ -360,18 +387,31 @@ function makeShot(pr){
   var c=pr.clip,box=document.createElement('div');box.className='screen';box.style.setProperty('--w',c.width);box.style.setProperty('--h',c.height);
   var v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='none';
   v.setAttribute('aria-label',pr.name+'. '+pr.title+'. '+pr.description);
+  v.disablePictureInPicture=true;v.setAttribute('disableremoteplayback','');v.setAttribute('webkit-playsinline','');
   var b=document.createElement('button');b.type='button';b.className='tap';
+  b.innerHTML='<span class="pb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.9c0-.8.9-1.3 1.6-.9l9.2 5.9c.7.4.7 1.4 0 1.8l-9.2 5.9c-.7.4-1.6-.1-1.6-.9z"/></svg></span>';
   box.appendChild(v);box.appendChild(b);
   var s={box:box,video:v,btn:b,clip:c,name:pr.name,seen:0,near:false,held:reduced,wanted:false};
   b.onclick=function(){
-    if(v.paused){s.held=false;shots.forEach(function(o){o.chosen=o===s});s.seen=Math.max(s.seen,1);pick()}
-    else{s.held=true;s.chosen=false;pick()}
+    if(v.paused&&!s.waiting){
+      s.held=false;s.blocked=false;shots.forEach(function(o){o.chosen=o===s});
+      s.waiting=true;
+      /* play from inside the tap itself: phones that block autoplay (Low Power Mode, data saver) only allow that */
+      if(!v.getAttribute('src')){s.wanted=true;v.src=s.clip.video}
+      mark(s,true);play(s);pick();
+    }else{s.held=true;s.chosen=false;s.waiting=false;pick()}
   };
-  v.addEventListener('playing',function(){mark(s,false)});
+  v.addEventListener('playing',function(){s.blocked=false;s.waiting=false;mark(s,false)});
+  /* if the host will not stream the file, fetch it whole and try once more */
+  v.addEventListener('error',function(){
+    if(s.retried||v.getAttribute('src')!==s.clip.video)return;s.retried=true;
+    fileFor(s.clip.video).then(function(u){if(s.wanted){v.src=u;pick()}});
+  });
   mark(s,true);shots.push(s);refresh();return s;
 }
 function mark(s,stopped){
-  s.box.classList.toggle('stopped',stopped&&(s.held||s.blocked));
+  s.box.classList.toggle('stopped',stopped&&!!(s.held||s.blocked||s.waiting));
+  s.box.classList.toggle('loading',stopped&&!!s.waiting);
   s.btn.setAttribute('aria-label',(stopped?'Play ':'Pause ')+s.name+' animation');
 }
 /* positions are measured directly: inside an embedded page, observer margins are not reliable */
@@ -384,12 +424,18 @@ function measure(){
     s.seen=r.height?inside/Math.min(r.height,vh):0;
     if(!s.seen){s.chosen=false;if(reduced)s.held=true}
     var near=r.height>0&&r.bottom>-.8*vh&&r.top<1.8*vh;
-    if(near){if(!s.video.poster)s.video.poster=s.clip.poster}else unload(s);
+    if(near){if(!s.video.poster)s.video.poster=s.clip.poster;if(!saving)fetchShot(s)}else unload(s);
   });
   pick();
 }
 addEventListener('scroll',refresh,{passive:true});
 addEventListener('resize',refresh);
+var saving=!!(navigator.connection&&navigator.connection.saveData);
+/* nearby clips are made ready ahead of time, so they start without a wait */
+function fetchShot(s){
+  if(s.wanted)return;s.wanted=true;
+  fileFor(s.clip.video).then(function(u){if(!s.wanted||s.video.getAttribute('src'))return;s.video.src=u;pick()});
+}
 /* the file is fetched whole, so playback never depends on the host serving it in pieces */
 function fileFor(url){
   if(!blobs[url])blobs[url]=fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()})
@@ -398,23 +444,20 @@ function fileFor(url){
   return blobs[url];
 }
 function unload(s){
-  if(!s.wanted)return;s.wanted=false;s.video.pause();s.video.removeAttribute('src');s.video.load();mark(s,true);
+  if(!s.wanted)return;s.wanted=false;s.waiting=false;s.retried=false;s.video.pause();s.video.removeAttribute('src');s.video.load();mark(s,true);
 }
 /* exactly one clip runs: the one tapped, otherwise the one filling most of the screen */
 function pick(){
   var best=null;
-  shots.forEach(function(s){if(s.held||s.seen<.5||document.hidden)return;if(!best||(s.chosen&&!best.chosen)||(!!s.chosen===!!best.chosen&&s.seen>best.seen+.01))best=s});
-  shots.forEach(function(s){if(s!==best){if(!s.video.paused)s.video.pause();mark(s,true)}});
+  shots.forEach(function(s){if(s.held||s.seen<(s.chosen?.2:.5)||document.hidden)return;if(!best||(s.chosen&&!best.chosen)||(!!s.chosen===!!best.chosen&&s.seen>best.seen+.01))best=s});
+  shots.forEach(function(s){if(s!==best){s.waiting=false;if(!s.video.paused)s.video.pause();mark(s,true)}});
   if(!best)return;
-  if(best.wanted&&best.video.getAttribute('src')){play(best);return}
-  if(best.wanted)return;
-  best.wanted=true;
-  fileFor(best.clip.video).then(function(u){if(!best.wanted)return;best.video.src=u;pick()});
+  if(best.video.getAttribute('src'))play(best);else fetchShot(best);
 }
 function play(s){
   if(!s.video.paused)return;
   var p=s.video.play();
-  if(p&&p.then)p.then(function(){s.blocked=false},function(e){if(e&&e.name==='NotAllowedError'){s.blocked=true;mark(s,true)}});
+  if(p&&p.then)p.then(function(){s.blocked=false},function(e){if(e&&e.name==='NotAllowedError'){s.blocked=true;s.waiting=false;mark(s,true)}});
 }
 function dropShot(s){unload(s);shots.splice(shots.indexOf(s),1);refresh()}
 document.addEventListener('visibilitychange',function(){if(shots.length)pick()});

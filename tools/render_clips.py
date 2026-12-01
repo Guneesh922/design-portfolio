@@ -3,7 +3,7 @@
 
 Run again after changing a scene:
     python3 tools/render_clips.py              (all clips)
-    python3 tools/render_clips.py coke loom    (only these)
+    python3 tools/render_clips.py fyndr loom   (only these)
 
 Needs: pip install playwright pillow, Google Chrome, and ffmpeg.
 Each clip is written to clips/<id>.mp4 with its first frame in clips/<id>.jpg.
@@ -24,7 +24,6 @@ CLIPS = {
     'porter':    ('04', .10, .89,  8, 780),   # needs the extra height to keep its labels off the text
     'coquest':   ('05', .12, .89,  9, 720),
     'bluepatch': ('06', .11, .89, 16, 720),
-    'coke':      ('07', .13, .85,  9, 720),
     'fyndr':     ('08', .10, .88,  9, 720),
     'loom':      ('09', .11, .89,  9, 720),
     'alumni':    ('10', .11, .85,  8, 780),   # the filter count under the chips needs the height

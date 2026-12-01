@@ -10,7 +10,7 @@
       '.pk-z svg{display:block;width:100%;height:auto}'+
       '.pk-z .big{font:900 24px Inter,system-ui,sans-serif;fill:#fff;letter-spacing:-.02em}'+
       '.pk-z .it{font:italic 400 24px "Instrument Serif",Georgia,serif;fill:#E16E50}'+
-      '.pk-z .tag{position:absolute;left:10px;top:8px;font:500 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#aaa}'+
+      '.pk-z .tag{position:absolute;left:10px;top:8px;max-width:calc(50% - 24px);font:500 10px/1.5 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#aaa}'+
       '.pk-z .rst{position:absolute;right:10px;bottom:10px;background:transparent;color:#ddd;border:1px solid #666;border-radius:999px;padding:6px 12px;font:500 12px Inter,sans-serif;cursor:pointer}');
       var W=460,H=300,cx=W/2;
       var root=PK.el('div','pk-z');

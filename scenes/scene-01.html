@@ -211,6 +211,29 @@ function drawSheet(p){
   }
 }
 
+/* Hand-over to scene 02: over the last tenth the sheet eases onto the exact outline that scene 02 opens with, at any frame size. */
+function settleSheet(p,mine){
+  var t=win(p,.88,1);if(t<=0)return;
+  var top=null;mine.forEach(function(s){if(s.kind===2&&s.q.length===4)top=s;});  /* the top face is the last one drawn */
+  if(!top)return;
+  var byKey=function(f){return top.q.slice().sort(function(a,b){return f(a)-f(b);})[0];};
+  var from=[byKey(function(a){return a.x+a.y;}),byKey(function(a){return a.y-a.x;}),byKey(function(a){return -a.x-a.y;}),byKey(function(a){return a.x-a.y;})];
+  var sh=W<=700?W*.81/1.5*2.1:H*.705;
+  var to=[[-.348,-.494],[.353,-.489],[.360,.509],[-.368,.505]].map(function(o,i){
+    return {x:lerp(from[i].x,W/2+o[0]*sh,t),y:lerp(from[i].y,H/2+o[1]*sh,t)};});
+  /* the projective map that carries the four corners across, applied to every point of the sheet */
+  var A=[],i,j,k;
+  for(i=0;i<4;i++){var a=from[i],b=to[i];
+    A.push([a.x,a.y,1,0,0,0,-a.x*b.x,-a.y*b.x,b.x],[0,0,0,a.x,a.y,1,-a.x*b.y,-a.y*b.y,b.y]);}
+  for(i=0;i<8;i++){var m=i;for(j=i+1;j<8;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var r=A[i];A[i]=A[m];A[m]=r;
+    if(Math.abs(A[i][i])<1e-9)return;
+    for(j=0;j<8;j++){if(j===i)continue;var f=A[j][i]/A[i][i];for(k=i;k<9;k++)A[j][k]-=f*A[i][k];}}
+  var h=A.map(function(row,n){return row[8]/row[n];});
+  var map=function(q){var d=h[6]*q.x+h[7]*q.y+1;return {x:(h[0]*q.x+h[1]*q.y+h[2])/d,y:(h[3]*q.x+h[4]*q.y+h[5])/d,k:q.k,z:q.z,visible:q.visible};};
+  top.op=lerp(top.op,1,t);
+  mine.forEach(function(s){if(s.q)s.q=s.q.map(map);if(s.u)s.u=map(s.u);if(s.v)s.v=map(s.v);});
+}
+
 /* soft floor shadow under the drawing (engine shadow()) */
 function floorShadow(op){
   if(op<.01)return;
@@ -276,7 +299,9 @@ function render(p){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.clearRect(0,0,W,H);
   floorShadow(1-win(p,.25,.55));
+  var first=shapes.length;
   drawSheet(p);
+  settleSheet(p,shapes.slice(first));
   drawLadder(p);
   paint();
   var tv=textVis(p);

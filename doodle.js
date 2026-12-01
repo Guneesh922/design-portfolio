@@ -1,4 +1,4 @@
-/* The welcome drawing: the ten portfolio projects as ink drawings around a ladder, one rung each.
+/* The welcome drawing: the portfolio projects as ink drawings around a ladder, one rung each.
    Names and design titles come from projects.json. All drawings are original, local box about -50..50 by -38..38. */
 (function(){
 'use strict';
@@ -33,9 +33,6 @@ var ART={
  bluepatch:{tip:'An animation about bringing a buried pond back.',art:[
   [el(0,16,44,19),MAIN],[el(-3,16,28,11),B],[el(-3,16,12,4),'none'],['M4 -36Q18 -18 15 -10A11 11 0 0 1 -7 -10Q-10 -18 4 -36Z',X],
   ['M-34 12Q-36 -6 -30 -22'],[el(-30,-24,3.5,9),B],['M-26 12Q-22 0 -18 -6'],['M32 12Q36 -4 44 -12Q42 2 32 12Z',CR]]},
- coke:{tip:'Unofficial motion piece: the day Coke changed its recipe.',art:[
-  ['M-10 -26H4V-16Q14 -8 14 4V32Q14 36 10 36H-16Q-20 36 -20 32V4Q-20 -8 -10 -16Z',CR],[rr(-12,-34,18,8,2),MAIN],[rr(-20,4,34,17),X],[star(-3,12,7),CR],
-  [el(25,-8,5),'none'],[el(32,-23,3.5),'none'],[el(23,-32,2.5),'none'],['M-36 -8L-28 -4'],['M-38 8H-28']]},
  fyndr:{tip:'An AI shopping assistant comparing offers across Indian retailers.',art:[
   ['M-44 -6L-20 -30H4V-6L-20 18Z',MAIN],[el(-4,-21,3.5),CR],[el(8,0,22),CR],[el(8,0,15),B],['M24 15L42 33L35 38L18 21Z',X],['M0 -5Q4 -11 11 -10','none'],[star(34,-24,10),X]]},
  loom:{tip:'A 3D modelling studio in the browser.',art:[
@@ -62,21 +59,22 @@ function sketch(d,amp){
 }
 function S(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
 
-function layout(narrow){
-  var pos=[],i;
-  if(!narrow){
-    for(i=0;i<10;i++){var left=!(i%2);pos.push({x:left?282:578,y:70+Math.floor(i/2)*124,left:left})}
-    return {w:860,h:632,pos:pos,lad:{x:430,top:38,h:560,w:126},s:1.04};
+/* One drawing per rung, alternating sides, so any number of projects stays balanced. */
+function layout(narrow,n){
+  var top=narrow?56:70,gap=narrow?58:66,h=top*2+gap*(n-1)-(narrow?-8:0),pos=[],i;
+  for(i=0;i<n;i++){
+    var left=!(i%2);
+    pos.push({x:narrow?(left?76:324):(left?282:578),y:top+i*gap,left:left});
   }
-  for(i=0;i<10;i++)pos.push({x:i%2?332:68,y:56+Math.floor(i/2)*110,left:!(i%2)});
-  return {w:400,h:560,pos:pos,lad:{x:200,top:22,h:512,w:104},s:.98};
+  return narrow?{w:400,h:h,pos:pos,lad:{x:200,top:22,h:h-48,w:96},s:.98}
+               :{w:860,h:h,pos:pos,lad:{x:430,top:38,h:h-72,w:126},s:1.04};
 }
 
 function build(host,caption,projects){
-  var narrow=matchMedia('(max-width:860px)').matches,Lh=layout(narrow);
+  var narrow=matchMedia('(max-width:860px)').matches,count=projects.length,Lh=layout(narrow,count);
   var idle=narrow?'Tap a drawing to open the project.':'Select a drawing to open the project.';
   seed=7;host.innerHTML='';caption.textContent=idle;
-  var svg=S('svg',{class:'doodle',viewBox:'0 0 '+Lh.w+' '+Lh.h,role:'group','aria-label':'Ten projects drawn around a ladder, one rung each'},host);
+  var svg=S('svg',{class:'doodle',viewBox:'0 0 '+Lh.w+' '+Lh.h,role:'group','aria-label':count+' projects drawn around a ladder, one rung each'},host);
   probe=S('path',{d:'M0 0',fill:'none'},svg);
   var lines=S('g',{'aria-hidden':'true'},svg);
   function stroke(g,d,fill,col,sw,delay,amp){
@@ -85,16 +83,16 @@ function build(host,caption,projects){
   }
 
   /* the ladder */
-  var ld=Lh.lad,x0=ld.x-ld.w/2,x1=ld.x+ld.w/2,step=ld.h/10,lad=S('g',{'aria-hidden':'true'},svg),rungs=[],rungY=[];
+  var ld=Lh.lad,x0=ld.x-ld.w/2,x1=ld.x+ld.w/2,step=ld.h/count,lad=S('g',{'aria-hidden':'true'},svg),rungs=[],rungY=[];
   [x0,x1].forEach(function(x){stroke(lad,rr(x-5,ld.top-20,10,ld.h+40,5),PAPER,INK,1.6,0,.5)});
-  for(var i=0;i<10;i++){
-    var y=ld.top+step*i+step*.22,h=step*.56;rungY.push(y+h/2);
+  for(var i=0;i<count;i++){
+    var y=Lh.pos[i].y-step*.28,h=step*.56;rungY.push(y+h/2);
     var g=S('g',{class:'rg'},lad);rungs.push(g);
     stroke(g,rr(x0+5,y,ld.w-10,h,3),PAPER,INK,1.6,.1+i*.05,.5);
     var t=S('text',{x:ld.x,y:y+h/2+4.5,'text-anchor':'middle',class:'num'},g);t.textContent=(i<9?'0':'')+(i+1);
   }
 
-  projects.slice(0,10).forEach(function(pr,k){
+  projects.forEach(function(pr,k){
     var item=ART[pr.id];if(!item)return;
     var pos=Lh.pos[k],delay=.45+k*.12,dir=pos.left?-1:1;
     /* dotted line from the drawing to its rung */
@@ -102,7 +100,7 @@ function build(host,caption,projects){
     var tether=S('path',{d:'M'+sx+' '+pos.y+'C'+mx+' '+pos.y+' '+mx+' '+ey+' '+ex+' '+ey,class:'tether'},lines);
     tether.style.setProperty('--d',(delay+.4)+'s');
 
-    var name=pr.name,short={bluepatch:'Blue Patch',coquest:'CoQuest',coke:'New Coke'};
+    var name=pr.name,short={bluepatch:'Blue Patch',coquest:'CoQuest'};
     var outer=S('g',{class:'it',transform:'translate('+pos.x+' '+pos.y+')',tabindex:0,role:'link','aria-label':pr.name+', '+pr.title+'. '+item.tip},svg);
     S('rect',narrow?{x:-62,y:-44,width:124,height:106,class:'hit'}:{x:pos.left?-280:-60,y:-54,width:340,height:112,class:'hit'},outer);
     var hv=S('g',{class:'hv'},outer),art=S('g',{transform:'scale('+Lh.s+')'},hv);

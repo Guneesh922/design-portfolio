@@ -145,29 +145,8 @@
       }
     },
     {
-      "id": "coke",
-      "n": "07",
-      "name": "Coca-Cola: New Coke",
-      "title": "Founder & Creative Director, SMT",
-      "label": "Unofficial",
-      "scene": "scenes/scene-07.html",
-      "clip": { "video": "clips/coke.mp4", "poster": "clips/coke.jpg", "width": 390, "height": 720 },
-      "link": "https://elegant-kleicha-b80367.netlify.app",
-      "colours": {
-        "bg": "#1A0507",
-        "ink": "#FFF7E6",
-        "accent": "#F0C27A"
-      },
-      "description": "An unofficial motion piece on 1985, when Coca-Cola swapped its recipe for New Coke and public anger brought the original back.",
-      "panel": {
-        "id": "coke",
-        "name": "Drop a coin",
-        "hint": "Drop a coin to play it."
-      }
-    },
-    {
       "id": "fyndr",
-      "n": "08",
+      "n": "07",
       "name": "Fyndr",
       "title": "Founder & Design Director",
       "label": "",
@@ -188,7 +167,7 @@
     },
     {
       "id": "loom",
-      "n": "09",
+      "n": "08",
       "name": "Loom",
       "title": "Founder & Design Director",
       "label": "Early access",
@@ -209,7 +188,7 @@
     },
     {
       "id": "alumni",
-      "n": "10",
+      "n": "09",
       "name": "Alumni Connect",
       "title": "Lead UI/UX Designer",
       "label": "Concept, sample profiles",

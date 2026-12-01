@@ -430,23 +430,24 @@ function draw(p){
   const flood=1-sm(.0,.13,p);
   if(flood>0){ctx.fillStyle="rgba("+C.haze+","+(.62*flood)+")"; ctx.fillRect(0,0,W,H);}
 
-  /* the coral aperture (scene 03 hands over a full coral frame) */
+  /* the coral aperture (scene 03 hands over a full coral frame): it starts in exactly that coral, then deepens as it opens */
+  const warmth=sm(0,.045,p);
+  const coral=function(to){return mixHex("#E16E50",to,warmth);};
+  const deep=function(g,a,b,c){g.addColorStop(a,coral("#CE6449"));g.addColorStop(b,coral("#C25D44"));g.addColorStop(c,coral("#A9503A"));ctx.fillStyle=g;ctx.fillRect(0,0,W,H);};
   const maxR=Math.hypot(W,H)*.62+60;
   const ap=sm(0,.105,p), r=maxR*Math.pow(ap,1.35);
   if(r<maxR){
     const ax=S.cx, ay=S.cy;
     if(r<.5){
-      const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,maxR);
-      g.addColorStop(0,"#CE6449"); g.addColorStop(.5,"#C25D44"); g.addColorStop(1,"#A9503A"); /* scene 03's last frame */
-      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+      deep(ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,maxR),0,.5,1);
     } else {
       const fe=Math.min(90,r*.55), R1=r+fe, R2=Math.max(R1+1,maxR*1.2);
       const g=ctx.createRadialGradient(ax,ay,r,ax,ay,R2);
       const e=fe/(R2-r);
       g.addColorStop(0,"rgba(255,253,248,0)");
       g.addColorStop(e*.25,"rgba(244,190,160,.55)");
-      g.addColorStop(e,"rgba(206,100,73,1)");
-      g.addColorStop(1,"#A9503A");
+      g.addColorStop(e,coral("#CE6449"));
+      g.addColorStop(1,coral("#A9503A"));
       ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
       /* warm rim of light just inside the opening */
       const rim=ctx.createRadialGradient(ax,ay,Math.max(0,r*.72),ax,ay,r);

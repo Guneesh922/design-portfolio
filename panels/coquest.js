@@ -11,7 +11,7 @@
       '.pk-q .tag{position:absolute;left:10px;top:8px;font:500 10px "DM Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#A5B4FC}'+
       '.pk-q .help{position:absolute;right:10px;bottom:8px;font:400 11px "DM Sans",system-ui,sans-serif;color:#9a9a9a}');
       var root=PK.el('div','pk-q');root.tabIndex=0;root.setAttribute('role','application');root.setAttribute('aria-label','Steer the paper plane with the pointer or the arrow keys');
-      var cv=PK.el('canvas');root.appendChild(cv);root.appendChild(PK.el('span','tag','Concept · Sample'));root.appendChild(PK.el('span','help','Move the pointer or use the arrow keys'));
+      var cv=PK.el('canvas');root.appendChild(cv);root.appendChild(PK.el('span','tag','Concept · Sample'));root.appendChild(PK.el('span','help',matchMedia('(pointer:coarse)').matches?'Drag to steer the plane':'Move the pointer or use the arrow keys'));
       host.appendChild(root);
       var ctx=cv.getContext('2d'),W=0,H=240,dpr=1;
       function size(){dpr=Math.min(2,devicePixelRatio||1);W=root.clientWidth;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
